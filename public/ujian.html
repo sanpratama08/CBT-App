@@ -209,7 +209,8 @@
           }).join('');
 
           const card = document.createElement('div');
-          card.className = 'bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4';
+          card.id = `card_soal_${q.id}`; // ID unik agar bisa di-scroll otomatis
+          card.className = 'bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4 transition-all duration-300';
           card.innerHTML = `
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
               <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">Soal No. ${index + 1}</span>
@@ -231,7 +232,8 @@
         dataIsian.forEach((q, index) => {
           const val = jawabanSiswa[q.id] || '';
           const card = document.createElement('div');
-          card.className = 'bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4';
+          card.id = `card_soal_${q.id}`; // ID unik agar bisa di-scroll otomatis
+          card.className = 'bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4 transition-all duration-300';
           card.innerHTML = `
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
               <span class="text-xs font-bold text-teal-700 bg-teal-50 px-3 py-1 rounded-full">Soal No. ${index + 1}</span>
@@ -284,7 +286,6 @@
     }
 
     function mulaiHeartbeat() {
-      // Kirim heartbeat berkala tiap 5 detik agar kedeteksi di admin
       heartbeatInterval = setInterval(async () => {
         try {
           const { answered, total } = hitungSoalTerjawab();
@@ -307,7 +308,6 @@
         }
       }, 5000);
 
-      // Deteksi keluar tab / pindah jendela
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
           warnings++;
@@ -340,24 +340,38 @@
     }
 
     async function konfirmasiSubmit() {
-      // Hitung jumlah soal total dan yang sudah diisi
       const totalSoal = dataPG.length + dataIsian.length;
       let terjawab = 0;
-      
-      for (let id in jawabanSiswa) {
-        if (jawabanSiswa[id] !== undefined && String(jawabanSiswa[id]).trim() !== '') {
+      let idSoalPertamaKosong = null;
+      const semuaSoal = [...dataPG, ...dataIsian];
+
+      for (let q of semuaSoal) {
+        const val = jawabanSiswa[q.id];
+        if (val !== undefined && String(val).trim() !== '') {
           terjawab++;
+        } else if (!idSoalPertamaKosong) {
+          idSoalPertamaKosong = q.id;
         }
       }
 
-      // Jika masih ada soal yang kosong, tolak dan beri peringatan
+      // Validasi: Jika masih ada soal yang kosong, tolak dan scroll otomatis ke soal tersebut
       if (terjawab < totalSoal) {
         const sisaKosong = totalSoal - terjawab;
         showToast(`Masih ada ${sisaKosong} soal yang belum Anda isi! Silakan selesaikan semua soal terlebih dahulu.`, 'warning', 5000);
-        return; // Menghentikan proses submit
+
+        if (idSoalPertamaKosong) {
+          const elemenSoal = document.getElementById(`card_soal_${idSoalPertamaKosong}`);
+          if (elemenSoal) {
+            elemenSoal.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            elemenSoal.classList.add('ring-4', 'ring-amber-400');
+            setTimeout(() => {
+              elemenSoal.classList.remove('ring-4', 'ring-amber-400');
+            }, 2500);
+          }
+        }
+        return;
       }
 
-      // Jika semua sudah terisi, lanjutkan konfirmasi pengumpulan
       const yakin = await showConfirm(`Semua (${totalSoal}) soal telah dijawab. Yakin ingin mengumpulkan ujian sekarang?`, 'Konfirmasi Pengumpulan', 'Ya, Kirim Ujian', false);
       if (yakin) {
         submitUjian();
@@ -370,7 +384,6 @@
       
       try {
         const { answered, total } = hitungSoalTerjawab();
-        // Laporkan status selesai ke server monitoring
         await fetch('/api/ujian/heartbeat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
