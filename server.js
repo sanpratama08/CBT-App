@@ -544,7 +544,7 @@ app.post('/api/submit', async (req, res) => {
     if (totalSoal > 0 && jawabanSiswa) {
       soalUjian.forEach(q => {
         const jawabanSiswaItem = (jawabanSiswa[q.id] || '').trim().toLowerCase();
-        const kunciJawaban = (q.jawaban_benar || '').trim().toLowerCase();
+        let kunciJawaban = (q.jawaban_benar || '').trim().toLowerCase();
 
         if (q.tipe === 'isian') {
           const alternatif = kunciJawaban.split('|').map(k => k.trim());
@@ -552,7 +552,16 @@ app.post('/api/submit', async (req, res) => {
             benar++;
           }
         } else {
-          if (jawabanSiswaItem === kunciJawaban) {
+          // Terjemahkan huruf A/B/C/D di Google Sheet menjadi teks opsi aslinya
+          const mapHurufKeIndex = { a: 0, b: 1, c: 2, d: 3 };
+          if (mapHurufKeIndex.hasOwnProperty(kunciJawaban) && Array.isArray(q.opsi)) {
+            const idx = mapHurufKeIndex[kunciJawaban];
+            if (q.opsi[idx] && q.opsi[idx].text) {
+              kunciJawaban = q.opsi[idx].text.trim().toLowerCase();
+            }
+          }
+
+          if (jawabanSiswaItem !== '' && jawabanSiswaItem === kunciJawaban) {
             benar++;
           }
         }
