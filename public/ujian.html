@@ -156,6 +156,20 @@
     let warnings = 0;
     let timerInterval, heartbeatInterval;
 
+    // Fungsi otomatis Full Screen
+    function aktifkanFullScreen() {
+      const elem = document.documentElement;
+      if (elem.requestFullscreen) {
+        elem.requestFullscreen().catch(err => {
+          console.log("Full screen dicegah oleh browser:", err);
+        });
+      } else if (elem.webkitRequestFullscreen) {
+        elem.webkitRequestFullscreen();
+      } else if (elem.msRequestFullscreen) {
+        elem.msRequestFullscreen();
+      }
+    }
+
     async function muatSoal() {
       try {
         const res = await fetch('/api/ujian/start', {
@@ -173,6 +187,9 @@
           renderSoalTerpisah();
           mulaiTimer(result.durasiMenit || 60);
           mulaiHeartbeat();
+
+          // Pemicu otomatis layar penuh saat ujian dimuat
+          aktifkanFullScreen();
         } else {
           showToast(result.message || 'Gagal memuat soal.', 'error');
           setTimeout(() => { window.location.href = '/index.html'; }, 2000);
@@ -209,7 +226,7 @@
           }).join('');
 
           const card = document.createElement('div');
-          card.id = `card_soal_${q.id}`; // ID unik agar bisa di-scroll otomatis
+          card.id = `card_soal_${q.id}`;
           card.className = 'bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4 transition-all duration-300';
           card.innerHTML = `
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -232,7 +249,7 @@
         dataIsian.forEach((q, index) => {
           const val = jawabanSiswa[q.id] || '';
           const card = document.createElement('div');
-          card.id = `card_soal_${q.id}`; // ID unik agar bisa di-scroll otomatis
+          card.id = `card_soal_${q.id}`;
           card.className = 'bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4 transition-all duration-300';
           card.innerHTML = `
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -354,7 +371,7 @@
         }
       }
 
-      // Validasi: Jika masih ada soal yang kosong, tolak dan scroll otomatis ke soal tersebut
+      // Validasi: Jika ada soal kosong, tolak submit dan auto-scroll ke soal tersebut
       if (terjawab < totalSoal) {
         const sisaKosong = totalSoal - terjawab;
         showToast(`Masih ada ${sisaKosong} soal yang belum Anda isi! Silakan selesaikan semua soal terlebih dahulu.`, 'warning', 5000);
