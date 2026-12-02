@@ -357,13 +357,25 @@
     }
 
     async function konfirmasiSubmit() {
+      // Paksakan elemen yang sedang aktif untuk melepaskan fokus agar ketikan terakhir terekam
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+        document.activeElement.blur();
+      }
+
       const totalSoal = dataPG.length + dataIsian.length;
       let terjawab = 0;
       let idSoalPertamaKosong = null;
       const semuaSoal = [...dataPG, ...dataIsian];
 
       for (let q of semuaSoal) {
-        const val = jawabanSiswa[q.id];
+        let val = jawabanSiswa[q.id];
+        // Sinkronisasi langsung dari elemen DOM input jika berupa isian singkat
+        const inputEl = document.querySelector(`input[name="soal_${q.id}"], #card_soal_${q.id} input[type="text"]`);
+        if (inputEl && inputEl.type === 'text') {
+          val = inputEl.value;
+          jawabanSiswa[q.id] = val;
+        }
+
         if (val !== undefined && String(val).trim() !== '') {
           terjawab++;
         } else if (!idSoalPertamaKosong) {
