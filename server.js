@@ -449,14 +449,22 @@ app.post('/api/ujian/heartbeat', (req, res) => {
   res.json({ success: true, forceSubmit: false });
 });
 
+// Rute Live Monitoring di server.js
 app.get('/api/admin/monitoring', (req, res) => {
-  const now = Date.now();
-  const list = Object.values(activeSessions).map(s => ({
-    ...s,
-    status: (s.status === 'Mengerjakan' && (now - s.lastSeen > 45000)) ? 'Terputus / Idle' : s.status,
-    waktuUpdate: new Date(s.lastSeen).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta' })
-  }));
-  res.json({ success: true, data: list });
+  try {
+    // Saring hanya sesi siswa yang statusnya masih 'Mengerjakan'
+    const activeStudents = Object.values(activeSessions).filter(session => 
+      session.status === 'Mengerjakan'
+    );
+
+    res.json({
+      success: true,
+      data: activeStudents
+    });
+  } catch (err) {
+    console.error('Gagal memuat data monitoring:', err);
+    res.status(500).json({ success: false, message: 'Kesalahan server saat memuat monitoring.' });
+  }
 });
 
 app.delete('/api/admin/monitoring', (req, res) => {

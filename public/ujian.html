@@ -155,6 +155,21 @@
     let jawabanSiswa = {};
     let warnings = 0;
     let timerInterval, heartbeatInterval;
+    let isSubmitting = false; // Penanda jika ujian sedang dikirim agar proteksi unload tidak mengganggu
+
+    // --- FITUR PROTEKSI KELUAR HALAMAN (BACK / REFRESH / TUTUP TAB) ---
+    history.pushState(null, null, location.href);
+    window.addEventListener('popstate', function () {
+      history.pushState(null, null, location.href);
+      showToast('Peringatan! Tombol kembali (Back) dinonaktifkan selama ujian.', 'warning');
+    });
+
+    window.addEventListener('beforeunload', function (e) {
+      if (!isSubmitting) {
+        e.preventDefault();
+        e.returnValue = 'Ujian sedang berlangsung! Jawaban Anda mungkin akan terpengaruh jika keluar.';
+      }
+    });
 
     // Fungsi otomatis Full Screen
     function aktifkanFullScreen() {
@@ -183,6 +198,16 @@
           let rawData = result.data;
           dataPG = rawData.filter(q => q.tipe !== 'isian');
           dataIsian = rawData.filter(q => q.tipe === 'isian');
+
+          // --- PEMULIHAN JAWABAN DARI LOCALSTORAGE ---
+          const savedAnswers = localStorage.getItem('cbt_jawaban_' + session.username);
+          if (savedAnswers) {
+            try {
+              jawabanSiswa = JSON.parse(savedAnswers);
+            } catch (e) {
+              console.error("Gagal memuat cadangan jawaban:", e);
+            }
+          }
 
           renderSoalTerpisah();
           mulaiTimer(result.durasiMenit || 60);
@@ -272,6 +297,8 @@
 
     function simpanJawaban(idSoal, nilai) {
       jawabanSiswa[idSoal] = nilai;
+      // Cadangkan otomatis ke localStorage agar tidak hilang saat refresh
+      localStorage.setItem('cbt_jawaban_' + session.username, JSON.stringify(jawabanSiswa));
     }
 
     function hitungSoalTerjawab() {
@@ -357,7 +384,6 @@
     }
 
     async function konfirmasiSubmit() {
-      // Paksakan elemen yang sedang aktif untuk melepaskan fokus agar ketikan terakhir terekam
       if (document.activeElement && document.activeElement.tagName === 'INPUT') {
         document.activeElement.blur();
       }
@@ -369,11 +395,19 @@
 
       for (let q of semuaSoal) {
         let val = jawabanSiswa[q.id];
-        // Sinkronisasi langsung dari elemen DOM input jika berupa isian singkat
-        const inputEl = document.querySelector(`input[name="soal_${q.id}"], #card_soal_${q.id} input[type="text"]`);
-        if (inputEl && inputEl.type === 'text') {
-          val = inputEl.value;
-          jawabanSiswa[q.id] = val;
+
+        if (q.tipe !== 'isian') {
+          const checkedRadio = document.querySelector(`input[name="soal_${q.id}"]:checked`);
+          if (checkedRadio) {
+            val = checkedRadio.value;
+            jawabanSiswa[q.id] = val;
+          }
+        } else {
+          const inputEl = document.querySelector(`#card_soal_${q.id} input[type="text"]`);
+          if (inputEl) {
+            val = inputEl.value;
+            jawabanSiswa[q.id] = val;
+          }
         }
 
         if (val !== undefined && String(val).trim() !== '') {
@@ -383,7 +417,9 @@
         }
       }
 
-      // Validasi: Jika ada soal kosong, tolak submit dan auto-scroll ke soal tersebut
+      // Sinkronkan localStorage terbaru sebelum validasi
+      localStorage.setItem('cbt_jawaban_' + session.username, JSON.stringify(jawabanSiswa));
+
       if (terjawab < totalSoal) {
         const sisaKosong = totalSoal - terjawab;
         showToast(`Masih ada ${sisaKosong} soal yang belum Anda isi! Silakan selesaikan semua soal terlebih dahulu.`, 'warning', 5000);
@@ -408,6 +444,7 @@
     }
 
     async function submitUjian() {
+      isSubmitting = true; // Tandai sedang submit agar peringatan beforeunload tidak muncul
       clearInterval(timerInterval);
       clearInterval(heartbeatInterval);
       
@@ -436,14 +473,20 @@
         const result = await res.json();
         if (result.success) {
           showToast(`Ujian Selesai! Nilai Anda: ${result.nilai} (Benar ${result.benar} dari ${result.totalSoal} soal).`, 'success', 6000);
+          
+          // Bersihkan sesi dan cache jawaban lokal setelah berhasil dikirim
           localStorage.removeItem('cbt_session');
+          localStorage.removeItem('cbt_jawaban_' + session.username);
+
           setTimeout(() => {
             window.location.href = '/index.html';
           }, 3500);
         } else {
+          isSubmitting = false;
           showToast('Gagal mengirim jawaban: ' + (result.message || 'Kesalahan server'), 'error');
         }
       } catch (err) {
+        isSubmitting = false;
         showToast('Kesalahan jaringan saat mengirim jawaban.', 'error');
       }
     }
