@@ -43,7 +43,7 @@
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-base font-bold text-slate-800 font-heading">Rapor Siswa (Gabungan Seluruh Mapel)</h3>
-          <p class="text-xs text-slate-500">Data dikunci ketat berdasarkan Username + Kelas. Anda bisa menambah/mengubah nilai manual sebelum cetak.</p>
+          <p class="text-xs text-slate-500">Data dikunci ketat berdasarkan Username + Kelas. Anda bisa menulis ulang nama mapel, menambah mapel, atau mengedit nilai sebelum cetak.</p>
         </div>
         <button onclick="tutupModalRapor()" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-2 py-1 rounded-lg hover:bg-slate-100">✕</button>
       </div>
@@ -94,7 +94,7 @@
             <thead>
               <tr class="bg-emerald-50 text-emerald-900 border-b border-emerald-200">
                 <th class="py-2.5 px-3 w-12">No</th>
-                <th class="py-2.5 px-3">Mata Pelajaran</th>
+                <th class="py-2.5 px-3">Mata Pelajaran (Dapat Ditulis Ulang)</th>
                 <th class="py-2.5 px-3">Waktu / Sumber</th>
                 <th class="py-2.5 px-3 text-right">Nilai</th>
                 <th class="py-2.5 px-3 text-center data-html2canvas-ignore print:hidden">Aksi</th>
@@ -1242,6 +1242,13 @@
       showToast(`Mapel "${mapelNama}" ditambahkan ke rapor.`, 'success', 2000);
     }
 
+    function ubahNamaMapelRapor(idItem, namaBaruStr) {
+      const daftarMapel = Array.isArray(raporAktif.mapelList) ? raporAktif.mapelList : [];
+      const item = daftarMapel.find(m => m.id === idItem);
+      if (!item) return;
+      item.mapel = String(namaBaruStr ?? '').trim() || '-';
+    }
+
     function ubahNilaiRapor(idItem, nilaiBaruStr) {
       const nilaiBaru = parseFloat(nilaiBaruStr);
       const daftarMapel = Array.isArray(raporAktif.mapelList) ? raporAktif.mapelList : [];
@@ -1281,9 +1288,14 @@
       tbody.innerHTML = daftarMapel.map((item, idx) => `
         <tr class="hover:bg-slate-50/70">
           <td class="py-2.5 px-3 text-slate-500 font-semibold">${idx + 1}</td>
-          <td class="py-2.5 px-3 font-bold text-slate-800">
-            ${escapeHtml(item.mapel)}
-            ${item.manual ? '<span class="ml-1.5 text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-semibold">Manual</span>' : ''}
+          <td class="py-2.5 px-3">
+            <div class="flex items-center gap-1.5">
+              <input type="text" value="${escapeAttr(item.mapel)}"
+                onchange="ubahNamaMapelRapor('${item.id}', this.value)"
+                class="w-full min-w-[160px] px-2.5 py-1 text-xs font-bold text-slate-800 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 focus:border-blue-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition"
+                title="Ketik ulang nama mapel untuk cetak rapor">
+              ${item.manual ? '<span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-semibold shrink-0">Manual</span>' : ''}
+            </div>
           </td>
           <td class="py-2.5 px-3 text-slate-500 text-[11px]">${escapeHtml(item.waktu)}</td>
           <td class="py-2.5 px-3 text-right">
@@ -1301,6 +1313,7 @@
     }
 
     function unduhRaporPDF() {
+      if (document.activeElement) document.activeElement.blur();
       const daftarMapel = Array.isArray(raporAktif.mapelList) ? raporAktif.mapelList : [];
       if (daftarMapel.length === 0) {
         showToast('Tidak ada data nilai untuk diunduh.', 'warning');
@@ -1319,6 +1332,7 @@
     }
 
     function printRaporLangsung() {
+      if (document.activeElement) document.activeElement.blur();
       const daftarMapel = Array.isArray(raporAktif.mapelList) ? raporAktif.mapelList : [];
       if (daftarMapel.length === 0) {
         showToast('Tidak ada data nilai untuk dicetak.', 'warning');
