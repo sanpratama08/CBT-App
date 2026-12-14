@@ -37,9 +37,100 @@
     </div>
   </div>
 
+  <!-- MODAL RAPOR MULTI-MAPEL PER SISWA -->
+  <div id="rapor-modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl border border-slate-200 my-auto space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-800 font-heading">Rapor Siswa (Gabungan Seluruh Mapel)</h3>
+          <p class="text-xs text-slate-500">Data dikunci ketat berdasarkan Username + Kelas. Anda bisa menambah/mengubah nilai manual sebelum cetak.</p>
+        </div>
+        <button onclick="tutupModalRapor()" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-2 py-1 rounded-lg hover:bg-slate-100">✕</button>
+      </div>
+
+      <!-- FORM TAMBAH MAPEL / NILAI MANUAL -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-end">
+        <div class="flex-1">
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nama Mata Pelajaran Manual</label>
+          <input type="text" id="manualMapelInput" placeholder="Contoh: Bahasa Sunda / Praktik" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div class="w-full sm:w-28">
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nilai (0-100)</label>
+          <input type="number" id="manualNilaiInput" min="0" max="100" step="0.1" placeholder="88" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <button type="button" onclick="tambahMapelManualRapor()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-xl text-xs font-semibold transition shrink-0">
+          + Tambah Mapel
+        </button>
+      </div>
+
+      <!-- AREA KERTAS RAPOR YANG DICETAK -->
+      <div id="areaCetakRapor" class="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
+        <div class="text-center border-b border-slate-200 pb-4">
+          <h2 class="font-extrabold text-base text-slate-900 font-heading">SDIT NURUSSIROJ</h2>
+          <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold mt-0.5">Laporan Hasil Ujian & Penilaian Siswa (CBT)</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+          <div>
+            <span class="text-slate-500">Nama Siswa:</span>
+            <p id="raporNamaSiswa" class="font-bold text-slate-800 text-sm">-</p>
+          </div>
+          <div>
+            <span class="text-slate-500">Kelas:</span>
+            <p id="raporKelasSiswa" class="font-bold text-slate-800 text-sm">-</p>
+          </div>
+          <div>
+            <span class="text-slate-500">Username / NIS:</span>
+            <p id="raporUsernameSiswa" class="font-mono font-bold text-slate-800">-</p>
+          </div>
+          <div>
+            <span class="text-slate-500">Tanggal Cetak:</span>
+            <p id="raporTanggalCetak" class="font-bold text-slate-800">-</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-emerald-50 text-emerald-900 border-b border-emerald-200">
+                <th class="py-2.5 px-3 w-12">No</th>
+                <th class="py-2.5 px-3">Mata Pelajaran</th>
+                <th class="py-2.5 px-3">Waktu / Sumber</th>
+                <th class="py-2.5 px-3 text-right">Nilai</th>
+                <th class="py-2.5 px-3 text-center data-html2canvas-ignore print:hidden">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyRaporMapel" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+
+        <div class="flex justify-between items-center bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-xs">
+          <span class="font-bold text-emerald-900">Rata-rata Nilai Seluruh Mapel:</span>
+          <span id="raporRataRata" class="font-extrabold text-emerald-800 text-base font-mono">0.0</span>
+        </div>
+
+        <div class="text-center pt-3 text-[11px] text-slate-400 border-t border-slate-100">
+          Dokumen resmi rekapitulasi nilai siswa — CBT SDIT Nurussiroj
+        </div>
+      </div>
+
+      <!-- TOMBOL AKSI MODAL -->
+      <div class="flex flex-wrap justify-end gap-2.5 pt-2 border-t border-slate-100">
+        <button onclick="tutupModalRapor()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+          Tutup
+        </button>
+        <button onclick="unduhRaporPDF()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition">
+          📄 Unduh PDF Rapor
+        </button>
+        <button onclick="printRaporLangsung()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition">
+          🖨️ Cetak / Print Rapor
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- SIDEBAR NAVIGASI KIRI -->
   <aside id="sidebar" class="w-64 bg-slate-900 text-slate-300 flex flex-col transition-all duration-300 z-30 shrink-0 h-full">
-    
     <div class="p-4 border-b border-slate-800 flex flex-col gap-3 shrink-0 overflow-hidden">
       <div class="flex items-center gap-3">
         <img src="/public/logo.png" alt="Logo Sekolah" class="w-10 h-10 object-contain rounded-xl">
@@ -399,16 +490,16 @@
         <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h3 class="font-bold text-slate-800 text-sm font-heading">Rekapitulasi & Cetak Hasil Ujian</h3>
-            <p class="text-xs text-slate-500">Filter rekap nilai berdasarkan kelas dan mapel, lalu export ke Excel atau Unduh PDF.</p>
+            <p class="text-xs text-slate-500">Filter rekap nilai berdasarkan kelas dan mapel, buka rapor gabungan per siswa, export ke Excel atau Unduh PDF.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
-            <select id="filterHasilKelas" onchange="loadHasil()" class="px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white font-semibold text-slate-700">
+            <select id="filterHasilKelas" onchange="renderTabelHasil()" class="px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white font-semibold text-slate-700">
               <option value="semua">Semua Kelas</option>
             </select>
-            <select id="filterHasilMapel" onchange="loadHasil()" class="px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white font-semibold text-slate-700">
+            <select id="filterHasilMapel" onchange="renderTabelHasil()" class="px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white font-semibold text-slate-700">
               <option value="semua">Semua Mapel</option>
             </select>
-            <button onclick="loadHasil()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3.5 py-2 rounded-xl text-xs transition">
+            <button onclick="loadHasil(true)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3.5 py-2 rounded-xl text-xs transition">
               🔄 Refresh
             </button>
             <button onclick="exportHasilExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3.5 py-2 rounded-xl text-xs transition shadow-sm flex items-center gap-1.5">
@@ -453,6 +544,12 @@
   <!-- JAVASCRIPT LOGIC -->
   <script>
     let semuaDataHasil = [];
+    let raporAktif = {
+      username: '',
+      kelas: '',
+      nama: '',
+      mapelList: []
+    };
 
     function showToast(message, type = 'success', duration = 3500) {
       const container = document.getElementById('toast-container');
@@ -607,12 +704,11 @@
         const resMon = await fetch('/api/admin/monitoring');
         const rMon = await resMon.json();
         if (rMon.success) {
-          // Hanya hitung siswa yang statusnya aktif mengerjakan
           const aktif = rMon.data.filter(s => s.status === 'Mengerjakan').length;
           document.getElementById('bigCountSiswa').textContent = aktif;
         }
 
-        const resHasil = await fetch('/api/admin/hasil');
+        const resHasil = await fetch('/api/admin/hasil?t=' + Date.now());
         const rHasil = await resHasil.json();
         if (rHasil.success) {
           document.getElementById('bigCountHasil').textContent = rHasil.total;
@@ -629,7 +725,6 @@
           feed.innerHTML = '<p class="text-xs text-slate-400 py-2">Belum ada aktivitas ujian aktif saat ini.</p>';
           return;
         }
-        // Filter hanya yang sedang 'Mengerjakan' untuk feed beranda
         const activeOnly = result.data.filter(s => s.status === 'Mengerjakan');
         if (activeOnly.length === 0) {
           feed.innerHTML = '<p class="text-xs text-slate-400 py-2">Belum ada siswa aktif mengerjakan saat ini.</p>';
@@ -673,7 +768,6 @@
           });
         }
 
-        // FILTER UTAMA: Hanya ambil siswa dengan status 'Mengerjakan' DAN sesuai filter kelas
         const filteredSessions = allSessions.filter(s => {
           const matchStatus = (s.status === 'Mengerjakan');
           const matchKelas = (selectedKelas === 'semua' || (s.kelas && s.kelas.toLowerCase() === selectedKelas.toLowerCase()));
@@ -812,7 +906,7 @@
 
     async function loadSoal(force = false) {
       try {
-        const res = await fetch(`/api/soal${force ? '?refresh=true' : ''}`);
+        const res = await fetch(`/api/soal${force ? '?refresh=true&t=' + Date.now() : ''}`);
         const result = await res.json();
         const tbody = document.getElementById('tbodySoal');
         if (!result.success || result.data.length === 0) {
@@ -987,58 +1081,323 @@
       }
     });
 
-    async function loadHasil() {
+    // ==========================================
+    // REKAP NILAI & REFRESH ANTI-CACHE
+    // ==========================================
+    async function loadHasil(force = false) {
       try {
-        const res = await fetch('/api/admin/hasil');
+        const query = force ? `?refresh=true&t=${Date.now()}` : `?t=${Date.now()}`;
+        const res = await fetch(`/api/admin/hasil${query}`, { cache: 'no-store' });
         const result = await res.json();
         if (!result.success) return;
 
-        semuaDataHasil = result.data || [];
+        semuaDataHasil = [];
+        semuaDataHasil = Array.isArray(result.data) ? result.data : [];
+
         const selKelas = document.getElementById('filterHasilKelas');
         const selMapel = document.getElementById('filterHasilMapel');
 
-        const listKelas = [...new Set(semuaDataHasil.map(d => d.kelas))].sort();
-        const listMapel = [...new Set(semuaDataHasil.map(d => d.mapel))].sort();
+        const prevKelas = selKelas.value;
+        const prevMapel = selMapel.value;
 
-        if (selKelas.options.length <= 1) {
-          listKelas.forEach(k => selKelas.innerHTML += `<option value="${k}">${k}</option>`);
-        }
-        if (selMapel.options.length <= 1) {
-          listMapel.forEach(m => selMapel.innerHTML += `<option value="${m}">${m}</option>`);
-        }
+        const listKelas = [...new Set(semuaDataHasil.map(d => String(d.kelas || '').trim()).filter(Boolean))].sort();
+        const listMapel = [...new Set(semuaDataHasil.map(d => String(d.mapel || '').trim()).filter(Boolean))].sort();
 
-        const filterK = selKelas.value;
-        const filterM = selMapel.value;
-
-        const filtered = semuaDataHasil.filter(d => {
-          const matchK = (filterK === 'semua' || d.kelas.toLowerCase() === filterK.toLowerCase());
-          const matchM = (filterM === 'semua' || d.mapel.toLowerCase() === filterM.toLowerCase());
-          return matchK && matchM;
+        selKelas.innerHTML = '<option value="semua">Semua Kelas</option>';
+        listKelas.forEach(k => {
+          selKelas.innerHTML += `<option value="${escapeAttr(k)}">${escapeHtml(k)}</option>`;
         });
+        if ([...selKelas.options].some(o => o.value === prevKelas)) selKelas.value = prevKelas;
 
-        const tbody = document.getElementById('tbodyHasil');
-        if (filtered.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-400">Tidak ada rekap nilai ditemukan.</td></tr>';
-          return;
-        }
+        selMapel.innerHTML = '<option value="semua">Semua Mapel</option>';
+        listMapel.forEach(m => {
+          selMapel.innerHTML += `<option value="${escapeAttr(m)}">${escapeHtml(m)}</option>`;
+        });
+        if ([...selMapel.options].some(o => o.value === prevMapel)) selMapel.value = prevMapel;
 
-        tbody.innerHTML = filtered.map((item, idx) => `
-          <tr class="hover:bg-slate-50 transition">
-            <td class="py-3 px-4 font-semibold text-slate-500">${idx + 1}</td>
-            <td class="py-3 px-4 text-slate-500 text-[11px]">${item.waktu}</td>
-            <td class="py-3 px-4 font-bold text-slate-800">${item.nama}</td>
-            <td class="py-3 px-4 font-mono text-slate-600">${item.username}</td>
-            <td class="py-3 px-4"><span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-semibold">${item.kelas}</span></td>
-            <td class="py-3 px-4">${item.mapel}</td>
-            <td class="py-3 px-4 text-center font-bold text-emerald-600 text-sm">${item.nilai}</td>
-            <td class="py-3 px-4 text-center">
-              <button onclick="cetakRaporSiswa('${item.username}')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 px-3 py-1 rounded-lg font-bold text-[11px] transition shadow-xs">
-                📄 Cetak Rapor
-              </button>
-            </td>
-          </tr>
-        `).join('');
-      } catch (err) {}
+        renderTabelHasil();
+        if (force) showToast('Rekap nilai berhasil diperbarui dari server.', 'info', 2000);
+      } catch (err) {
+        console.error('Gagal memuat rekap nilai:', err);
+      }
+    }
+
+    function renderTabelHasil() {
+      const filterK = document.getElementById('filterHasilKelas').value;
+      const filterM = document.getElementById('filterHasilMapel').value;
+
+      const filtered = semuaDataHasil.filter(d => {
+        const matchK = (filterK === 'semua' || String(d.kelas || '').trim().toLowerCase() === filterK.trim().toLowerCase());
+        const matchM = (filterM === 'semua' || String(d.mapel || '').trim().toLowerCase() === filterM.trim().toLowerCase());
+        return matchK && matchM;
+      });
+
+      const tbody = document.getElementById('tbodyHasil');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-400">Tidak ada rekap nilai ditemukan.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((item, idx) => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3 px-4 font-semibold text-slate-500">${idx + 1}</td>
+          <td class="py-3 px-4 text-slate-500 text-[11px]">${escapeHtml(item.waktu || '-')}</td>
+          <td class="py-3 px-4 font-bold text-slate-800">${escapeHtml(item.nama || '-')}</td>
+          <td class="py-3 px-4 font-mono text-slate-600">${escapeHtml(item.username || '-')}</td>
+          <td class="py-3 px-4"><span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-semibold">${escapeHtml(item.kelas || '-')}</span></td>
+          <td class="py-3 px-4">${escapeHtml(item.mapel || '-')}</td>
+          <td class="py-3 px-4 text-center font-bold text-emerald-600 text-sm">${escapeHtml(String(item.nilai ?? 0))}</td>
+          <td class="py-3 px-4 text-center">
+            <button onclick="bukaRaporSiswa('${escapeAttr(item.username)}', '${escapeAttr(item.kelas)}', '${escapeAttr(item.nama)}')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 px-3 py-1 rounded-lg font-bold text-[11px] transition shadow-xs">
+              📄 Rapor Lengkap
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ==========================================
+    // RAPOR GABUNGAN MULTI-MAPEL PER SISWA (USERNAME + KELAS)
+    // ==========================================
+    function bukaRaporSiswa(username, kelas, namaFallback = '') {
+      const uKey = String(username || '').trim();
+      const kKey = String(kelas || '').trim().toLowerCase();
+
+      const barisSiswa = semuaDataHasil.filter(d =>
+        String(d.username || '').trim() === uKey &&
+        String(d.kelas || '').trim().toLowerCase() === kKey
+      );
+
+      if (barisSiswa.length === 0) {
+        showToast('Data nilai siswa pada kelas ini tidak ditemukan.', 'error');
+        return;
+      }
+
+      const info = barisSiswa[0];
+      raporAktif = {
+        username: info.username,
+        kelas: info.kelas,
+        nama: info.nama || namaFallback || '-',
+        mapelList: barisSiswa.map((row, i) => ({
+          id: `mapel_${i}_${Date.now()}`,
+          mapel: row.mapel || '-',
+          waktu: row.waktu || 'CBT',
+          nilai: parseFloat(row.nilai ?? 0) || 0,
+          manual: false
+        }))
+      };
+
+      document.getElementById('raporNamaSiswa').textContent = raporAktif.nama;
+      document.getElementById('raporKelasSiswa').textContent = raporAktif.kelas;
+      document.getElementById('raporUsernameSiswa').textContent = raporAktif.username;
+      document.getElementById('raporTanggalCetak').textContent = new Date().toLocaleDateString('id-ID', {
+        day: '2-digit', month: 'long', year: 'numeric'
+      });
+
+      document.getElementById('manualMapelInput').value = '';
+      document.getElementById('manualNilaiInput').value = '';
+
+      renderTabelRaporModal();
+
+      const backdrop = document.getElementById('rapor-modal-backdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function tutupModalRapor() {
+      const backdrop = document.getElementById('rapor-modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    function tambahMapelManualRapor() {
+      const mapelNama = document.getElementById('manualMapelInput').value.trim();
+      const nilaiRaw = document.getElementById('manualNilaiInput').value.trim();
+      const nilaiAngka = parseFloat(nilaiRaw);
+
+      if (!mapelNama) {
+        showToast('Masukkan nama mata pelajaran terlebih dahulu.', 'warning');
+        return;
+      }
+      if (nilaiRaw === '' || isNaN(nilaiAngka) || nilaiAngka < 0 || nilaiAngka > 100) {
+        showToast('Masukkan nilai angka antara 0 sampai 100.', 'warning');
+        return;
+      }
+
+      if (!Array.isArray(raporAktif.mapelList)) {
+        raporAktif.mapelList = [];
+      }
+
+      raporAktif.mapelList.push({
+        id: `manual_${Date.now()}`,
+        mapel: mapelNama,
+        waktu: 'Input Manual',
+        nilai: nilaiAngka,
+        manual: true
+      });
+
+      document.getElementById('manualMapelInput').value = '';
+      document.getElementById('manualNilaiInput').value = '';
+      renderTabelRaporModal();
+      showToast(`Mapel "${mapelNama}" ditambahkan ke rapor.`, 'success', 2000);
+    }
+
+    function ubahNilaiRapor(idItem, nilaiBaruStr) {
+      const nilaiBaru = parseFloat(nilaiBaruStr);
+      const daftarMapel = Array.isArray(raporAktif.mapelList) ? raporAktif.mapelList : [];
+      const item = daftarMapel.find(m => m.id === idItem);
+      if (!item) return;
+      item.nilai = isNaN(nilaiBaru) ? 0 : Math.max(0, Math.min(100, nilaiBaru));
+      hitungUlangRataRataRapor();
+    }
+
+    function hapusItemRapor(idItem) {
+      const daftarMapel = Array.isArray(raporAktif.mapelList) ? raporAktif.mapelList : [];
+      raporAktif.mapelList = daftarMapel.filter(m => m.id !== idItem);
+      renderTabelRaporModal();
+    }
+
+    function hitungUlangRataRataRapor() {
+      const rataEl = document.getElementById('raporRataRata');
+      const daftarMapel = Array.isArray(raporAktif.mapelList) ? raporAktif.mapelList : [];
+      if (daftarMapel.length === 0) {
+        rataEl.textContent = '0.0';
+        return;
+      }
+      const total = daftarMapel.reduce((acc, m) => acc + (parseFloat(m.nilai) || 0), 0);
+      rataEl.textContent = (total / daftarMapel.length).toFixed(1);
+    }
+
+    function renderTabelRaporModal() {
+      const tbody = document.getElementById('tbodyRaporMapel');
+      const daftarMapel = Array.isArray(raporAktif.mapelList) ? raporAktif.mapelList : [];
+
+      if (daftarMapel.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada mata pelajaran pada rapor ini. Tambahkan di atas.</td></tr>';
+        hitungUlangRataRataRapor();
+        return;
+      }
+
+      tbody.innerHTML = daftarMapel.map((item, idx) => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-2.5 px-3 text-slate-500 font-semibold">${idx + 1}</td>
+          <td class="py-2.5 px-3 font-bold text-slate-800">
+            ${escapeHtml(item.mapel)}
+            ${item.manual ? '<span class="ml-1.5 text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-semibold">Manual</span>' : ''}
+          </td>
+          <td class="py-2.5 px-3 text-slate-500 text-[11px]">${escapeHtml(item.waktu)}</td>
+          <td class="py-2.5 px-3 text-right">
+            <input type="number" min="0" max="100" step="0.1" value="${item.nilai}"
+              onchange="ubahNilaiRapor('${item.id}', this.value)"
+              class="w-20 px-2 py-1 text-right font-mono font-bold text-emerald-700 bg-emerald-50/60 border border-emerald-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </td>
+          <td class="py-2.5 px-3 text-center data-html2canvas-ignore print:hidden">
+            <button onclick="hapusItemRapor('${item.id}')" class="text-red-600 hover:text-red-800 font-semibold text-[11px]">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+
+      hitungUlangRataRataRapor();
+    }
+
+    function unduhRaporPDF() {
+      const daftarMapel = Array.isArray(raporAktif.mapelList) ? raporAktif.mapelList : [];
+      if (daftarMapel.length === 0) {
+        showToast('Tidak ada data nilai untuk diunduh.', 'warning');
+        return;
+      }
+      showToast('Menyiapkan file PDF rapor...', 'info', 2500);
+      const element = document.getElementById('areaCetakRapor');
+      const namaFile = `Rapor_${raporAktif.nama}_${raporAktif.kelas}.pdf`.replace(/\s+/g, '_');
+      html2pdf().from(element).set({
+        margin: 10,
+        filename: namaFile,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      }).save();
+    }
+
+    function printRaporLangsung() {
+      const daftarMapel = Array.isArray(raporAktif.mapelList) ? raporAktif.mapelList : [];
+      if (daftarMapel.length === 0) {
+        showToast('Tidak ada data nilai untuk dicetak.', 'warning');
+        return;
+      }
+
+      const totalNilai = daftarMapel.reduce((acc, m) => acc + (parseFloat(m.nilai) || 0), 0);
+      const rataRata = (totalNilai / daftarMapel.length).toFixed(1);
+      const tanggal = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+
+      const rowsHTML = daftarMapel.map((item, idx) => `
+        <tr class="border-b border-slate-200">
+          <td class="p-3 text-slate-500">${idx + 1}</td>
+          <td class="p-3 font-semibold text-slate-800">${escapeHtml(item.mapel)}</td>
+          <td class="p-3 text-slate-500 text-xs">${escapeHtml(item.waktu)}</td>
+          <td class="p-3 text-right font-bold text-emerald-700">${escapeHtml(String(item.nilai))}</td>
+        </tr>
+      `).join('');
+
+      const printWindow = window.open('', '_blank', 'width=820,height=650');
+      const htmlContent = `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Rapor - ${escapeHtml(raporAktif.nama)}</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body class="p-8 bg-white font-sans text-slate-800">
+  <div class="max-w-2xl mx-auto space-y-6 border border-slate-300 p-8 rounded-2xl">
+    <div class="text-center border-b border-slate-200 pb-4">
+      <h2 class="font-extrabold text-lg text-slate-900">SDIT NURUSSIROJ</h2>
+      <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Laporan Hasil Ujian & Penilaian Siswa (CBT)</p>
+    </div>
+    <div class="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200">
+      <div><span class="text-slate-500">Nama Siswa:</span><p class="font-bold text-slate-900 text-sm">${escapeHtml(raporAktif.nama)}</p></div>
+      <div><span class="text-slate-500">Kelas:</span><p class="font-bold text-slate-900 text-sm">${escapeHtml(raporAktif.kelas)}</p></div>
+      <div><span class="text-slate-500">Username / NIS:</span><p class="font-mono font-bold text-slate-900">${escapeHtml(raporAktif.username)}</p></div>
+      <div><span class="text-slate-500">Tanggal Cetak:</span><p class="font-bold text-slate-900">${escapeHtml(tanggal)}</p></div>
+    </div>
+    <table class="w-full text-left text-xs border-collapse border border-slate-200">
+      <thead>
+        <tr class="bg-emerald-50 text-emerald-900 border-b border-slate-200">
+          <th class="p-3 w-12">No</th>
+          <th class="p-3">Mata Pelajaran</th>
+          <th class="p-3">Keterangan</th>
+          <th class="p-3 text-right">Nilai</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHTML}</tbody>
+    </table>
+    <div class="flex justify-between items-center bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-xs">
+      <span class="font-bold text-emerald-900">Rata-rata Nilai Seluruh Mapel:</span>
+      <span class="font-extrabold text-emerald-800 text-base">${rataRata}</span>
+    </div>
+    <div class="text-center pt-4 text-[11px] text-slate-400 border-t border-slate-100">
+      Dokumen resmi dari sistem CBT SDIT Nurussiroj.
+    </div>
+  </div>
+  <script>window.onload = function() { window.print(); };<\/script>
+</body>
+</html>`;
+
+      printWindow.document.write(htmlContent);
+      printWindow.document.close();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;');
     }
 
     function exportHasilExcel() {
@@ -1065,32 +1424,6 @@
       };
 
       html2pdf().from(element).set(opt).save();
-    }
-
-    function cetakRaporSiswa(username) {
-      const nilaiSiswa = semuaDataHasil.filter(d => d.username === username);
-      if (nilaiSiswa.length === 0) {
-        showToast('Data nilai siswa tidak ditemukan.', 'error');
-        return;
-      }
-
-      const siswaInfo = nilaiSiswa[0];
-      let printWindow = window.open('', '_blank', 'width=800,height=600');
-      
-      let htmlContent = `<html>\n<head>\n<title>Rapor Ujian - ${siswaInfo.nama}</title>\n<script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="p-8 bg-white font-sans text-slate-800">\n<div class="max-w-2xl mx-auto space-y-6 border border-slate-200 p-8 rounded-3xl shadow-sm">\n<div class="text-center border-b border-slate-100 pb-4">\n<h2 class="font-bold text-base text-slate-900">SDIT NURUSSIROJ</h2>\n<p class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Laporan Hasil Ujian Berbasis Komputer (CBT)</p>\n</div>\n<div class="grid grid-cols-2 text-xs bg-slate-50 p-4 rounded-2xl border border-slate-200/60">\n<div><p class="text-slate-500">Nama Siswa:</p><p class="font-bold text-slate-800">${siswaInfo.nama}</p></div>\n<div><p class="text-slate-500">Kelas:</p><p class="font-bold text-slate-800">${siswaInfo.kelas}</p></div>\n<div class="mt-2"><p class="text-slate-500">NIS / Username:</p><p class="font-bold text-slate-800">${siswaInfo.username}</p></div>\n<div class="mt-2"><p class="text-slate-500">Tanggal Cetak:</p><p class="font-bold text-slate-800">${new Date().toLocaleDateString('id-ID')}</p></div>\n</div>\n<table class="w-full text-left text-xs border-collapse">\n<thead>\n<tr class="bg-emerald-50 text-emerald-900 border-b border-emerald-100">\n<th class="p-3 rounded-l-xl">No</th>\n<th class="p-3">Mata Pelajaran</th>\n<th class="p-3 text-center">Waktu Submit</th>\n<th class="p-3 text-right rounded-r-xl">Nilai Akhir</th>\n</tr>\n</thead>\n<tbody>`;
-
-      let totalNilai = 0;
-      nilaiSiswa.forEach((item, idx) => {
-        totalNilai += parseFloat(item.nilai || 0);
-        htmlContent += `<tr class="border-b border-slate-100">\n<td class="p-3 text-slate-500">${idx + 1}</td>\n<td class="p-3 font-semibold text-slate-800">${item.mapel}</td>\n<td class="p-3 text-center text-slate-500">${item.waktu}</td>\n<td class="p-3 text-right font-bold text-emerald-700">${item.nilai}</td>\n</tr>`;
-      });
-
-      const rataRata = (totalNilai / nilaiSiswa.length).toFixed(1);
-
-      htmlContent += `</tbody>\n</table>\n<div class="flex justify-between items-center bg-emerald-50 border border-emerald-100 p-4 rounded-2xl text-xs">\n<span class="font-bold text-emerald-900">Rata-rata Nilai Keseluruhan:</span>\n<span class="font-extrabold text-emerald-800 text-sm">${rataRata}</span>\n</div>\n<div class="text-center pt-6 text-[11px] text-slate-400 border-t border-slate-100">\n<p>Dokumen ini dicetak secara resmi dan sah dari sistem CBT SDIT Nurussiroj.</p>\n</div>\n</div>\n<script>\nwindow.onload = function() { window.print(); }\n<\/script>\n</body>\n</html>`;
-
-      printWindow.document.write(htmlContent);
-      printWindow.document.close();
     }
 
     // ==========================================
