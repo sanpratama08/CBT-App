@@ -1344,11 +1344,11 @@
   const tanggal = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
 
   const rowsHTML = daftarMapel.map((item, idx) => `
-    <tr class="border-b border-slate-200 break-inside-avoid">
-      <td class="py-1.5 px-2.5 text-slate-500 text-[11px]">${idx + 1}</td>
-      <td class="py-1.5 px-2.5 font-semibold text-slate-800 text-[11px]">${escapeHtml(item.mapel)}</td>
-      <td class="py-1.5 px-2.5 text-slate-500 text-[10px]">${escapeHtml(item.waktu)}</td>
-      <td class="py-1.5 px-2.5 text-right font-bold text-emerald-700 text-[11px]">${escapeHtml(String(item.nilai))}</td>
+    <tr class="border-b border-black break-inside-avoid">
+      <td class="py-1.5 px-2.5 text-[11px] font-bold text-black">${idx + 1}</td>
+      <td class="py-1.5 px-2.5 text-[11px] font-bold text-black">${escapeHtml(item.mapel)}</td>
+      <td class="py-1.5 px-2.5 text-[10px] font-bold text-black">${escapeHtml(item.waktu)}</td>
+      <td class="py-1.5 px-2.5 text-[11px] font-bold text-black text-right">${escapeHtml(String(item.nilai))}</td>
     </tr>
   `).join('');
 
@@ -1364,15 +1364,25 @@
       size: A4 portrait;
       margin: 10mm;
     }
+    .rapor-sheet,
+    .rapor-sheet * {
+      color: #000000 !important;
+      font-weight: 700 !important;
+    }
     @media print {
       html, body {
         width: 100%;
         margin: 0 !important;
         padding: 0 !important;
+        color: #000000 !important;
+        font-weight: 700 !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
-      .rapor-sheet {
+      .rapor-sheet,
+      .rapor-sheet * {
+        color: #000000 !important;
+        font-weight: 700 !important;
         box-shadow: none !important;
         page-break-inside: avoid;
         break-inside: avoid;
@@ -1380,34 +1390,34 @@
     }
   </style>
 </head>
-<body class="bg-white font-sans text-slate-800">
-  <div class="rapor-sheet max-w-2xl mx-auto space-y-3 border border-slate-300 p-5 rounded-xl">
-    <div class="text-center border-b border-slate-200 pb-2.5">
-      <h2 class="font-extrabold text-base text-slate-900 leading-tight">SDIT NURUSSIROJ</h2>
-      <p class="text-[11px] text-slate-500 uppercase tracking-wider font-semibold mt-0.5">Laporan Hasil Ujian & Penilaian Siswa (CBT)</p>
+<body class="bg-white font-sans text-black font-bold">
+  <div class="rapor-sheet max-w-2xl mx-auto space-y-3 border border-black p-5 rounded-xl">
+    <div class="text-center border-b border-black pb-2.5">
+      <h2 class="text-base text-black font-bold leading-tight">SDIT NURUSSIROJ</h2>
+      <p class="text-[11px] text-black font-bold uppercase tracking-wider mt-0.5">Laporan Hasil Ujian & Penilaian Siswa (CBT)</p>
     </div>
-    <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
-      <div><span class="text-slate-500 text-[11px]">Nama Siswa:</span><p class="font-bold text-slate-900 text-xs">${escapeHtml(raporAktif.nama)}</p></div>
-      <div><span class="text-slate-500 text-[11px]">Kelas:</span><p class="font-bold text-slate-900 text-xs">${escapeHtml(raporAktif.kelas)}</p></div>
-      <div><span class="text-slate-500 text-[11px]">Username / NIS:</span><p class="font-mono font-bold text-slate-900 text-xs">${escapeHtml(raporAktif.username)}</p></div>
-      <div><span class="text-slate-500 text-[11px]">Tanggal Cetak:</span><p class="font-bold text-slate-900 text-xs">${escapeHtml(tanggal)}</p></div>
+    <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-black">
+      <div><span class="text-[11px] text-black font-bold">Nama Siswa:</span><p class="text-xs text-black font-bold">${escapeHtml(raporAktif.nama)}</p></div>
+      <div><span class="text-[11px] text-black font-bold">Kelas:</span><p class="text-xs text-black font-bold">${escapeHtml(raporAktif.kelas)}</p></div>
+      <div><span class="text-[11px] text-black font-bold">Username / NIS:</span><p class="font-mono text-xs text-black font-bold">${escapeHtml(raporAktif.username)}</p></div>
+      <div><span class="text-[11px] text-black font-bold">Tanggal Cetak:</span><p class="text-xs text-black font-bold">${escapeHtml(tanggal)}</p></div>
     </div>
-    <table class="w-full text-left text-xs border-collapse border border-slate-200">
+    <table class="w-full text-left text-xs border-collapse border border-black">
       <thead>
-        <tr class="bg-emerald-50 text-emerald-900 border-b border-slate-200">
-          <th class="py-1.5 px-2.5 w-10 text-[11px]">No</th>
-          <th class="py-1.5 px-2.5 text-[11px]">Mata Pelajaran</th>
-          <th class="py-1.5 px-2.5 text-[11px]">Keterangan</th>
-          <th class="py-1.5 px-2.5 text-right text-[11px]">Nilai</th>
+        <tr class="bg-emerald-50 text-black font-bold border-b border-black">
+          <th class="py-1.5 px-2.5 w-10 text-[11px] text-black font-bold">No</th>
+          <th class="py-1.5 px-2.5 text-[11px] text-black font-bold">Mata Pelajaran</th>
+          <th class="py-1.5 px-2.5 text-[11px] text-black font-bold">Keterangan</th>
+          <th class="py-1.5 px-2.5 text-[11px] text-black font-bold text-right">Nilai</th>
         </tr>
       </thead>
       <tbody>${rowsHTML}</tbody>
     </table>
-    <div class="flex justify-between items-center bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 rounded-xl text-xs break-inside-avoid">
-      <span class="font-bold text-emerald-900">Rata-rata Nilai Seluruh Mapel:</span>
-      <span class="font-extrabold text-emerald-800 text-sm">${rataRata}</span>
+    <div class="flex justify-between items-center bg-emerald-50 border border-black px-3.5 py-2.5 rounded-xl text-xs break-inside-avoid">
+      <span class="text-black font-bold">Rata-rata Nilai Seluruh Mapel:</span>
+      <span class="text-sm text-black font-bold">${rataRata}</span>
     </div>
-    <div class="text-center pt-1.5 text-[10px] text-slate-400 border-t border-slate-100 break-inside-avoid">
+    <div class="text-center pt-1.5 text-[10px] text-black font-bold border-t border-black break-inside-avoid">
       Dokumen resmi dari sistem CBT SDIT Nurussiroj.
     </div>
   </div>
