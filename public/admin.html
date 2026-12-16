@@ -1331,73 +1331,97 @@
       }).save();
     }
 
-    function printRaporLangsung() {
-      if (document.activeElement) document.activeElement.blur();
-      const daftarMapel = Array.isArray(raporAktif.mapelList) ? raporAktif.mapelList : [];
-      if (daftarMapel.length === 0) {
-        showToast('Tidak ada data nilai untuk dicetak.', 'warning');
-        return;
-      }
+   function printRaporLangsung() {
+  if (document.activeElement) document.activeElement.blur();
+  const daftarMapel = Array.isArray(raporAktif.mapelList) ? raporAktif.mapelList : [];
+  if (daftarMapel.length === 0) {
+    showToast('Tidak ada data nilai untuk dicetak.', 'warning');
+    return;
+  }
 
-      const totalNilai = daftarMapel.reduce((acc, m) => acc + (parseFloat(m.nilai) || 0), 0);
-      const rataRata = (totalNilai / daftarMapel.length).toFixed(1);
-      const tanggal = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+  const totalNilai = daftarMapel.reduce((acc, m) => acc + (parseFloat(m.nilai) || 0), 0);
+  const rataRata = (totalNilai / daftarMapel.length).toFixed(1);
+  const tanggal = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
 
-      const rowsHTML = daftarMapel.map((item, idx) => `
-        <tr class="border-b border-slate-200">
-          <td class="p-3 text-slate-500">${idx + 1}</td>
-          <td class="p-3 font-semibold text-slate-800">${escapeHtml(item.mapel)}</td>
-          <td class="p-3 text-slate-500 text-xs">${escapeHtml(item.waktu)}</td>
-          <td class="p-3 text-right font-bold text-emerald-700">${escapeHtml(String(item.nilai))}</td>
-        </tr>
-      `).join('');
+  const rowsHTML = daftarMapel.map((item, idx) => `
+    <tr class="border-b border-slate-200 break-inside-avoid">
+      <td class="py-1.5 px-2.5 text-slate-500 text-[11px]">${idx + 1}</td>
+      <td class="py-1.5 px-2.5 font-semibold text-slate-800 text-[11px]">${escapeHtml(item.mapel)}</td>
+      <td class="py-1.5 px-2.5 text-slate-500 text-[10px]">${escapeHtml(item.waktu)}</td>
+      <td class="py-1.5 px-2.5 text-right font-bold text-emerald-700 text-[11px]">${escapeHtml(String(item.nilai))}</td>
+    </tr>
+  `).join('');
 
-      const printWindow = window.open('', '_blank', 'width=820,height=650');
-      const htmlContent = `<!DOCTYPE html>
+  const printWindow = window.open('', '_blank', 'width=820,height=650');
+  const htmlContent = `<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <title>Rapor - ${escapeHtml(raporAktif.nama)}</title>
   <script src="https://cdn.tailwindcss.com"><\/script>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+    @media print {
+      html, body {
+        width: 100%;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .rapor-sheet {
+        box-shadow: none !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+  </style>
 </head>
-<body class="p-8 bg-white font-sans text-slate-800">
-  <div class="max-w-2xl mx-auto space-y-6 border border-slate-300 p-8 rounded-2xl">
-    <div class="text-center border-b border-slate-200 pb-4">
-      <h2 class="font-extrabold text-lg text-slate-900">SDIT NURUSSIROJ</h2>
-      <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Laporan Hasil Ujian & Penilaian Siswa (CBT)</p>
+<body class="bg-white font-sans text-slate-800">
+  <div class="rapor-sheet max-w-2xl mx-auto space-y-3 border border-slate-300 p-5 rounded-xl">
+    <div class="text-center border-b border-slate-200 pb-2.5">
+      <h2 class="font-extrabold text-base text-slate-900 leading-tight">SDIT NURUSSIROJ</h2>
+      <p class="text-[11px] text-slate-500 uppercase tracking-wider font-semibold mt-0.5">Laporan Hasil Ujian & Penilaian Siswa (CBT)</p>
     </div>
-    <div class="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200">
-      <div><span class="text-slate-500">Nama Siswa:</span><p class="font-bold text-slate-900 text-sm">${escapeHtml(raporAktif.nama)}</p></div>
-      <div><span class="text-slate-500">Kelas:</span><p class="font-bold text-slate-900 text-sm">${escapeHtml(raporAktif.kelas)}</p></div>
-      <div><span class="text-slate-500">Username / NIS:</span><p class="font-mono font-bold text-slate-900">${escapeHtml(raporAktif.username)}</p></div>
-      <div><span class="text-slate-500">Tanggal Cetak:</span><p class="font-bold text-slate-900">${escapeHtml(tanggal)}</p></div>
+    <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
+      <div><span class="text-slate-500 text-[11px]">Nama Siswa:</span><p class="font-bold text-slate-900 text-xs">${escapeHtml(raporAktif.nama)}</p></div>
+      <div><span class="text-slate-500 text-[11px]">Kelas:</span><p class="font-bold text-slate-900 text-xs">${escapeHtml(raporAktif.kelas)}</p></div>
+      <div><span class="text-slate-500 text-[11px]">Username / NIS:</span><p class="font-mono font-bold text-slate-900 text-xs">${escapeHtml(raporAktif.username)}</p></div>
+      <div><span class="text-slate-500 text-[11px]">Tanggal Cetak:</span><p class="font-bold text-slate-900 text-xs">${escapeHtml(tanggal)}</p></div>
     </div>
     <table class="w-full text-left text-xs border-collapse border border-slate-200">
       <thead>
         <tr class="bg-emerald-50 text-emerald-900 border-b border-slate-200">
-          <th class="p-3 w-12">No</th>
-          <th class="p-3">Mata Pelajaran</th>
-          <th class="p-3">Keterangan</th>
-          <th class="p-3 text-right">Nilai</th>
+          <th class="py-1.5 px-2.5 w-10 text-[11px]">No</th>
+          <th class="py-1.5 px-2.5 text-[11px]">Mata Pelajaran</th>
+          <th class="py-1.5 px-2.5 text-[11px]">Keterangan</th>
+          <th class="py-1.5 px-2.5 text-right text-[11px]">Nilai</th>
         </tr>
       </thead>
       <tbody>${rowsHTML}</tbody>
     </table>
-    <div class="flex justify-between items-center bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-xs">
+    <div class="flex justify-between items-center bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 rounded-xl text-xs break-inside-avoid">
       <span class="font-bold text-emerald-900">Rata-rata Nilai Seluruh Mapel:</span>
-      <span class="font-extrabold text-emerald-800 text-base">${rataRata}</span>
+      <span class="font-extrabold text-emerald-800 text-sm">${rataRata}</span>
     </div>
-    <div class="text-center pt-4 text-[11px] text-slate-400 border-t border-slate-100">
+    <div class="text-center pt-1.5 text-[10px] text-slate-400 border-t border-slate-100 break-inside-avoid">
       Dokumen resmi dari sistem CBT SDIT Nurussiroj.
     </div>
   </div>
-  <script>window.onload = function() { window.print(); };<\/script>
+  <script>
+    window.onload = function() {
+      setTimeout(function() { window.print(); }, 250);
+    };
+  <\/script>
 </body>
 </html>`;
 
-      printWindow.document.write(htmlContent);
-      printWindow.document.close();
-    }
+  printWindow.document.write(htmlContent);
+  printWindow.document.close();
+}
 
     function escapeHtml(str) {
       return String(str ?? '')
